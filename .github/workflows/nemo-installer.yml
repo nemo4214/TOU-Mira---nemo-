@@ -5,13 +5,13 @@ name: nemo installer
 on:
   push:
     branches:
-      - codex/nemo-installer
+      - main
   workflow_dispatch:
     inputs:
       arch:
-        description: "Game executable architecture: x64 for current Steam/Epic, x86 for legacy/Itch installs"
+        description: "Among Us executable architecture: x86 for this installer, or x64 if your game is 64-bit"
         type: choice
-        default: x64
+        default: x86
         options:
           - x86
           - x64
@@ -38,8 +38,8 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $arch = '${{ inputs.arch || 'x64' }}'
-          $build = '752'
+          $arch = '${{ inputs.arch || 'x86' }}'
+          $build = '735'
           $payload = 'installer\payload'
 
           Remove-Item $payload -Recurse -Force -ErrorAction SilentlyContinue
