@@ -1294,6 +1294,8 @@ make them confess in the meeting</string>
   <!-- Oracle Options -->
     <string name="TouOptionOracleConfessCooldown">Confess Cooldown</string>
   <string name="TouOptionOracleBlessCooldown">Bless Cooldown</string>
+  <string name="TouOptionOracleRoundsBetweenUses">Rounds Between Uses</string>
+  <string name="TouOptionPlumberRoundsBetweenUses">Rounds Between Uses</string>
   <string name="TouOptionOracleRevealAccuracy">Reveal Accuracy</string>
   <string name="TouOptionOracleNeutralBenignShowEvil">Neutral Benign Show Up As Evil</string>
   <string name="TouOptionOracleNeutralEvilShowEvil">Neutral Evils Show Up As Evil</string>
@@ -4041,5 +4043,35 @@ No one can interact with you.</string>
   <string name="TouRoleGroupCrewmate">Crewmate Roles</string>
   <string name="TouRoleGroupNeutral">Neutral Roles</string>
   <string name="TouRoleGroupImpostor">Impostor Roles</string>
-  
+
+  <!-- Sisu - Impostor Support -->
+  <string name="TownOfUsMira.Role.Sisu">Sisu</string>
+  <string name="TownOfUsMira.Role.Sisu.IntroBlurb">Curse players so their controls turn backwards</string>
+  <string name="TownOfUsMira.Role.Sisu.TabDescription">Curse a player so left and right are swapped for a few rounds</string>
+  <string name="TownOfUsMira.Role.Sisu.WikiDescription">The Sisu is an Impostor Support role that can curse a nearby non-Impostor. A cursed player has their left and right controls swapped until the curse runs out after a number of rounds. Only one player can be cursed at a time. Meetings, voting and tasks are not affected. A Cleric can cleanse the curse and a Warden can block it.</string>
+  <string name="TownOfUsMira.Role.SisuCurse">Curse</string>
+  <string name="TownOfUsMira.Role.SisuCurse.WikiDescription">Curse a player. Their left and right controls are swapped for several rounds. They are told their controls feel strange, but not who did it.</string>
+  <string name="TownOfUsMira.Modifier.SisuCurseNotification">Your controls feel strange...</string>
+  <!-- Sisu Options -->
+  <string name="TouOptionSisuCurseCooldown">Curse Cooldown</string>
+  <string name="TouOptionSisuMaxCurses">Number Of Curses Per Game</string>
+  <string name="TouOptionSisuCurseRounds">Curse Lasts This Many Rounds</string>
+  <string name="TouOptionSisuInvertVertical">Also Invert Up And Down</string>
+  <string name="TouOptionSisuCanKillWithTeammate">Sisu Can Kill With Teammate</string>
+
+  <!-- Notary - Crewmate Investigative -->
+  <string name="TownOfUsMira.Role.Notary">Notary</string>
+  <string name="TownOfUsMira.Role.Notary.IntroBlurb">Vouch for who stayed with you</string>
+  <string name="TownOfUsMira.Role.Notary.TabDescription">Pick a companion and stay close to them to give them an alibi</string>
+  <string name="TownOfUsMira.Role.Notary.WikiDescription">The Notary is a Crewmate Investigative role that picks a companion each round. If the Notary stays near the companion for long enough, an automatic message is posted in the next meeting saying that the companion was with the Notary. The message is always true, but it only proves the two were together, not that the companion is innocent.</string>
+  <string name="TownOfUsMira.Role.NotaryEscort">Escort</string>
+  <string name="TownOfUsMira.Role.NotaryEscort.WikiDescription">Pick a nearby player as your companion. Stay close to them for the required time and the next meeting will confirm they were with you. Starting a new escort replaces the current one. It can only be used once every few rounds.</string>
+  <string name="TownOfUsMira.Role.NotaryConfirmationTitle">Notary</string>
+  <string name="TownOfUsMira.Role.NotaryConfirmation">[player] was with the Notary this round.</string>
+  <!-- Notary Options -->
+  <string name="TouOptionNotaryEscortCooldown">Escort Cooldown</string>
+  <string name="TouOptionNotaryRoundsBetweenUses">Rounds Between Uses</string>
+  <string name="TouOptionNotarySecondsTogether">Time Together Needed</string>
+  <string name="TouOptionNotaryRange">Maximum Distance Between Players</string>
+
 </resources>

@@ -15,6 +15,14 @@ public sealed class PlumberFlushButton : TownOfUsVentRoleButton<PlumberRole>, IL
     public override float EffectDuration => PlayerControl.AllPlayerControls.Any(x => x.inVent) ? OptionGroupSingleton<PlumberOptions>.Instance.FlushDuration : 0.001f;
     public override LoadableAsset<Sprite> Sprite => LegacyAssets.IsLegacy ? LegacyCrewAssets.FlushSprite : TouCrewAssets.FlushSprite;
 
+    /// <summary>Shared by Flush and Block, so the Plumber gets one use of either every N rounds.</summary>
+    public static readonly RoundGate SharedRoundGate = new();
+
+    public override bool CanUse()
+    {
+        return base.CanUse() && SharedRoundGate.IsOpen((int)OptionGroupSingleton<PlumberOptions>.Instance.RoundsBetweenUses);
+    }
+
     protected override void OnClick()
     {
         if (Target == null)
@@ -24,6 +32,7 @@ public sealed class PlumberFlushButton : TownOfUsVentRoleButton<PlumberRole>, IL
         }
 
         PlumberRole.RpcPlumberFlush(PlayerControl.LocalPlayer);
+        SharedRoundGate.MarkUsed();
 
         var block = CustomButtonSingleton<PlumberBlockButton>.Instance;
 

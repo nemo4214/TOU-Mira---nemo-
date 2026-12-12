@@ -20,7 +20,8 @@ public sealed class ClericCleanseModifier(PlayerControl cleric) : BaseModifier
         Blind,
         Flash,
         Hypnosis,
-        Hex
+        Hex,
+        Curse
     }
 
     public override string ModifierName => "Cleric Cleanse";
@@ -133,6 +134,11 @@ public sealed class ClericCleanseModifier(PlayerControl cleric) : BaseModifier
         {
             Player.RemoveModifier<SpellslingerHexedModifier>();
         }
+
+        if (Effects.Contains(EffectType.Curse))
+        {
+            Player.RemoveModifier<SisuCurseModifier>();
+        }
     }
 
     public static List<EffectType> FindNegativeEffects(PlayerControl player)
@@ -177,6 +183,11 @@ public sealed class ClericCleanseModifier(PlayerControl cleric) : BaseModifier
         if (player.HasModifier<SpellslingerHexedModifier>())
         {
             effects.Add(EffectType.Hex);
+        }
+
+        if (player.HasModifier<SisuCurseModifier>())
+        {
+            effects.Add(EffectType.Curse);
         }
 
         return effects;

@@ -17,6 +17,13 @@ public sealed class OracleConfessButton : TownOfUsRoleButton<OracleRole, PlayerC
     public override float Cooldown => Math.Clamp(OptionGroupSingleton<OracleOptions>.Instance.ConfessCooldown + MapCooldown, 5f, 120f);
     public override LoadableAsset<Sprite> Sprite => LegacyAssets.IsLegacy ? LegacyCrewAssets.ConfessSprite : TouCrewAssets.ConfessSprite;
 
+    private readonly RoundGate _roundGate = new();
+
+    public override bool CanUse()
+    {
+        return base.CanUse() && _roundGate.IsOpen((int)OptionGroupSingleton<OracleOptions>.Instance.RoundsBetweenUses);
+    }
+
     public override PlayerControl? GetTarget()
     {
         return PlayerControl.LocalPlayer.GetClosestLivingPlayer(true, Distance,
@@ -37,6 +44,7 @@ public sealed class OracleConfessButton : TownOfUsRoleButton<OracleRole, PlayerC
         var faction = ChooseRevealedFaction(Target);
 
         Target.RpcAddModifier<OracleConfessModifier>(PlayerControl.LocalPlayer, faction);
+        _roundGate.MarkUsed();
     }
 
     private static int ChooseRevealedFaction(PlayerControl target)

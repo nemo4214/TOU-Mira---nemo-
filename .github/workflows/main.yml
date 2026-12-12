@@ -28,10 +28,14 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      - name: Run the Cake script
-        uses: cake-build/cake-action@v3
-        with:
-          verbosity: Diagnostic
+      - name: Build the solution
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            dotnet build TownOfUs-Mira.sln -c Publish -m:1 -p:Version="${GITHUB_REF_NAME}"
+          else
+            dotnet build TownOfUs-Mira.sln -c Release -m:1 -p:VersionSuffix="ci.${GITHUB_RUN_NUMBER}"
+          fi
 
       - uses: actions/upload-artifact@v4
         if: github.ref_type != 'tag'
@@ -179,8 +183,9 @@ jobs:
       - name: Download and copy Corsac Cosmetics
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          ACHIEVEMENTS_API_VER=v2.0.2
-          curl -L -o CorsacCosmetics.dll https://github.com/XtraCube/CorsacCosmetics/releases/download/${ACHIEVEMENTS_API_VER}/CorsacCosmetics.dll
+          CORSAC_DLL=$(find "$HOME/.nuget/packages/corsaccosmetics" -type f -name CorsacCosmetics.dll | head -n 1)
+          test -n "$CORSAC_DLL" || { echo "CorsacCosmetics.dll missing after restore"; exit 1; }
+          cp "$CORSAC_DLL" CorsacCosmetics.dll
           cp CorsacCosmetics.dll BepInEx/x64/BepInEx/plugins/CorsacCosmetics.dll
           cp CorsacCosmetics.dll BepInEx/x86/BepInEx/plugins/CorsacCosmetics.dll
 
@@ -188,7 +193,7 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           IL2_PATCH_VER=v1.0.0
-          curl -L -o Il2CppInteropGcFix.dll https://github.com/AU-Avengers/Il2CppInteropGcFix/releases/download/${ACHIEVEMENTS_API_VER}/Il2CppInteropGcFix.dll
+          curl -fL -o Il2CppInteropGcFix.dll https://github.com/AU-Avengers/Il2CppInteropGcFix/releases/download/${IL2_PATCH_VER}/Il2CppInteropGcFix.dll
           cp Il2CppInteropGcFix.dll BepInEx/x64/BepInEx/patchers/Il2CppInteropGcFix.dll
           cp Il2CppInteropGcFix.dll BepInEx/x86/BepInEx/patchers/Il2CppInteropGcFix.dll
 
@@ -203,8 +208,8 @@ jobs:
         run: |
             curl -L -o cosmetics.zip https://github.com/AU-Avengers/TownOfUs-Cosmetics/archive/refs/heads/main.zip
             unzip -q cosmetics.zip
-            cp -r TownOfUs-Cosmetics-main/Bundles BepInEx/x64/CorsacCosmetics/Bundles/
-            cp -r TownOfUs-Cosmetics-main/Bundles BepInEx/x86/CorsacCosmetics/Bundles/
+            cp -r TownOfUs-Cosmetics-main/Bundles/. BepInEx/x64/CorsacCosmetics/Bundles/
+            cp -r TownOfUs-Cosmetics-main/Bundles/. BepInEx/x86/CorsacCosmetics/Bundles/
             rm -rf cosmetics.zip TownOfUs-Cosmetics-main
 
       - name: Copy ToU Mira
