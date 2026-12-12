@@ -1,5 +1,6 @@
 using MiraAPI.GameOptions;
 using MiraAPI.Modifiers;
+using MiraAPI.Utilities;
 using TownOfUs.Options.Roles.Impostor;
 using UnityEngine;
 
