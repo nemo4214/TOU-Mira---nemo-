@@ -10,13 +10,16 @@ public sealed class PlumberOptions : AbstractRoleOptionGroup<PlumberRole>
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Plumber", "Plumber");
 
     [ModdedNumberOption("TouOptionPlumberFlushCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds, "0.0")]
-    public float FlushCooldown { get; set; } = 25f;
+    public float FlushCooldown { get; set; } = 60f;
 
     [ModdedNumberOption("TouOptionPlumberFlushDuration", 1f, 20f, 1f, MiraNumberSuffixes.Seconds, "0.0")]
     public float FlushDuration { get; set; } = 3f;
 
     [ModdedNumberOption("TouOptionPlumberBlockCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds, "0.0")]
-    public float BlockCooldown { get; set; } = 25f;
+    public float BlockCooldown { get; set; } = 60f;
+
+    [ModdedNumberOption("TouOptionPlumberRoundsBetweenUses", 1f, 5f, 1f, MiraNumberSuffixes.None, "0")]
+    public float RoundsBetweenUses { get; set; } = 2f;
 
     [ModdedNumberOption("TouOptionPlumberMaxNumberOfBarricades", 1f, 15f, 1f, MiraNumberSuffixes.None, "0")]
     public float MaxBarricades { get; set; } = 3f;

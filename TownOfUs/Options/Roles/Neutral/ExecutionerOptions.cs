@@ -10,7 +10,7 @@ public sealed class ExecutionerOptions : AbstractRoleOptionGroup<ExecutionerRole
     public override string GroupName => MiraLocaleManager.Get("TownOfUsMira.Role.Executioner", "Executioner");
 
     [ModdedEnumOption<BecomeOptions>("TouOptionExecutionerBecomesTargetDeath", ["MiraApi.RoleTeam.Crewmate", "TownOfUsMira.Role.Amnesiac", "TownOfUsMira.Role.Survivor", "TownOfUsMira.Role.Mercenary", "TownOfUsMira.Role.Jester"])]
-    public BecomeOptions OnTargetDeath { get; set; } = BecomeOptions.Jester;
+    public BecomeOptions OnTargetDeath { get; set; } = BecomeOptions.Crew;
 
     [ModdedToggleOption("TouOptionExecutionerCanButton")]
     public bool CanButton { get; set; } = true;

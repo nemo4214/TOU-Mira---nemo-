@@ -162,6 +162,8 @@ public enum TownOfUsRpc : uint
     DraftCreateNotif,
     DraftBroadcastRecap,
     DraftShuffleLimitedNotification,
+    SisuCurse,
+    NotaryCompanion,
 }
 
 internal enum TownOfUsInternalRpc : uint

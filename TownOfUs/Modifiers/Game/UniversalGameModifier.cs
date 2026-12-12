@@ -10,7 +10,9 @@ public abstract class UniversalGameModifier : TouBaseGameModifier
 {
     public override bool IsModifierValidOn(RoleBehaviour role)
     {
-        return !role.Player.GetModifierComponent().HasModifier<UniversalGameModifier>(true) &&
+        // Modifiers we switched off on purpose (see DisabledContent) are never given to anyone.
+        return !DisabledContent.IsModifierDisabled(this) &&
+               !role.Player.GetModifierComponent().HasModifier<UniversalGameModifier>(true) &&
                role is not SpectatorRole;
     }
 

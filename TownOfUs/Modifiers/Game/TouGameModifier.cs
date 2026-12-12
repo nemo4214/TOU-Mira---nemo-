@@ -15,7 +15,9 @@ public abstract class TouGameModifier : TouBaseGameModifier
     public virtual bool HideFromGuessing => false;
     public override bool IsModifierValidOn(RoleBehaviour role)
     {
-        return !role.Player.GetModifierComponent().HasModifier<TouGameModifier>(true, x => x.PreventsOtherModifiers) && role is not SpectatorRole;
+        // Modifiers we switched off on purpose (see DisabledContent) are never given to anyone.
+        return !DisabledContent.IsModifierDisabled(this) &&
+               !role.Player.GetModifierComponent().HasModifier<TouGameModifier>(true, x => x.PreventsOtherModifiers) && role is not SpectatorRole;
     }
 
     public override void AddModifierToStats(PlayerStats stats)

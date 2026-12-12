@@ -16,6 +16,13 @@ public sealed class OracleBlessButton : TownOfUsRoleButton<OracleRole, PlayerCon
     public override float Cooldown => Math.Clamp(OptionGroupSingleton<OracleOptions>.Instance.BlessCooldown + MapCooldown, 5f, 120f);
     public override LoadableAsset<Sprite> Sprite => LegacyAssets.IsLegacy ? LegacyCrewAssets.BlessSprite : TouCrewAssets.BlessSprite;
 
+    private readonly RoundGate _roundGate = new();
+
+    public override bool CanUse()
+    {
+        return base.CanUse() && _roundGate.IsOpen((int)OptionGroupSingleton<OracleOptions>.Instance.RoundsBetweenUses);
+    }
+
     public override PlayerControl? GetTarget()
     {
         return PlayerControl.LocalPlayer.GetClosestLivingPlayer(true, Distance,
@@ -34,5 +41,6 @@ public sealed class OracleBlessButton : TownOfUsRoleButton<OracleRole, PlayerCon
         players.Do(x => x.RpcRemoveModifier<OracleBlessedModifier>());
 
         Target.RpcAddModifier<OracleBlessedModifier>(PlayerControl.LocalPlayer);
+        _roundGate.MarkUsed();
     }
 }

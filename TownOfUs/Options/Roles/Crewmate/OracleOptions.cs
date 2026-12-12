@@ -17,6 +17,9 @@ public sealed class OracleOptions : AbstractRoleOptionGroup<OracleRole>, IWikiOp
     [ModdedNumberOption("TouOptionOracleBlessCooldown", 5f, 120f, 2.5f, MiraNumberSuffixes.Seconds)]
     public float BlessCooldown { get; set; } = 25f;
 
+    [ModdedNumberOption("TouOptionOracleRoundsBetweenUses", 1f, 5f, 1f, MiraNumberSuffixes.None, "0")]
+    public float RoundsBetweenUses { get; set; } = 2f;
+
     [ModdedNumberOption("TouOptionOracleRevealAccuracy", 0f, 100f, suffixType: MiraNumberSuffixes.Percent)]
     public float RevealAccuracyPercentage { get; set; } = 80f;
 

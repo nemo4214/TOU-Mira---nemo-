@@ -1,14 +1,17 @@
 name: nemo installer
 
 # Builds the mod, adds BepInEx and the other files it needs, and packs everything
-# into one nemo-Setup.exe. Start it from the Actions tab with "Run workflow".
+# into one nemo-Setup.exe.
 on:
+  push:
+    branches:
+      - codex/nemo-installer
   workflow_dispatch:
     inputs:
       arch:
-        description: "Among Us version: x86 (Steam, Epic, Itch) or x64"
+        description: "Game executable architecture: x64 for current Steam/Epic, x86 for legacy/Itch installs"
         type: choice
-        default: x86
+        default: x64
         options:
           - x86
           - x64
@@ -29,14 +32,14 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Build the mod
-        run: dotnet build TownOfUs-Mira.sln -c Release
+        run: dotnet build TownOfUs-Mira.sln -c Release -m:1 -p:BuildAllPlatforms=false
 
       - name: Collect the files for the installer
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $arch = '${{ inputs.arch || 'x86' }}'
-          $build = '735'
+          $arch = '${{ inputs.arch || 'x64' }}'
+          $build = '752'
           $payload = 'installer\payload'
 
           Remove-Item $payload -Recurse -Force -ErrorAction SilentlyContinue
@@ -81,7 +84,7 @@ jobs:
             @{ Name = 'MiraAPI.dll';        Roots = @('GitSubmodules', 'TownOfUs\bin'); Required = $true },
             @{ Name = 'Reactor.dll';        Roots = @("$nuget\reactor");          Required = $true },
             @{ Name = 'CorsacCosmetics.dll'; Roots = @("$nuget\corsaccosmetics"); Required = $true },
-            @{ Name = 'AchievementsAPI.dll'; Roots = @('GitSubmodules', 'TownOfUs\bin'); Required = $false }
+            @{ Name = 'AchievementsAPI.dll'; Roots = @('GitSubmodules', 'TownOfUs\bin'); Required = $true }
           )
           foreach ($i in $items) {
             $f = Find-Dll $i.Name $i.Roots
@@ -95,9 +98,28 @@ jobs:
             }
           }
 
+          # Match the extra runtime support files used by the repository's regular mod builds.
+          Invoke-WebRequest -Uri 'https://github.com/miniduikboot/Mini.RegionInstall/releases/download/v1.2.0/Mini.RegionInstall.dll' -OutFile (Join-Path $plugins 'Mini.RegionInstall.dll')
+          $patchers = Join-Path $payload 'BepInEx\patchers'
+          New-Item -ItemType Directory -Force $patchers | Out-Null
+          Invoke-WebRequest -Uri 'https://github.com/AU-Avengers/Il2CppInteropGcFix/releases/download/v1.0.0/Il2CppInteropGcFix.dll' -OutFile (Join-Path $patchers 'Il2CppInteropGcFix.dll')
+
+          # Cosmetics are loaded from CorsacCosmetics\Bundles, alongside its plugin DLL.
+          Invoke-WebRequest -Uri 'https://github.com/AU-Avengers/TownOfUs-Cosmetics/archive/refs/heads/main.zip' -OutFile cosmetics.zip
+          Expand-Archive -Path cosmetics.zip -DestinationPath cosmetics-src -Force
+          $bundleSource = Get-ChildItem 'cosmetics-src' -Directory | Select-Object -First 1
+          if (-not $bundleSource -or -not (Test-Path (Join-Path $bundleSource.FullName 'Bundles'))) {
+            throw 'The TownOfUs cosmetics archive did not contain a Bundles folder'
+          }
+          $bundles = Join-Path $payload 'CorsacCosmetics\Bundles'
+          New-Item -ItemType Directory -Force $bundles | Out-Null
+          Copy-Item (Join-Path $bundleSource.FullName 'Bundles\*') $bundles -Recurse -Force
+
           # 3) The mod's BepInEx settings
-          Copy-Item 'BepInExPackData\config'   (Join-Path $payload 'BepInEx\config')   -Recurse -Force
-          Copy-Item 'BepInExPackData\patchers' (Join-Path $payload 'BepInEx\patchers') -Recurse -Force
+          $config = Join-Path $payload 'BepInEx\config'
+          New-Item -ItemType Directory -Force $config | Out-Null
+          Copy-Item 'BepInExPackData\config\*' $config -Recurse -Force
+          Copy-Item 'BepInExPackData\patchers\*' $patchers -Recurse -Force
 
           Get-ChildItem $payload -Recurse -File | Select-Object -ExpandProperty FullName | Select-Object -First 60
 
@@ -120,4 +142,5 @@ jobs:
         with:
           tag_name: nemo-${{ github.run_number }}
           name: nemo installer ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
           files: installer/Output/nemo-Setup.exe

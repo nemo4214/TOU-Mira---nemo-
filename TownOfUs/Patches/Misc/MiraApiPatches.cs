@@ -54,6 +54,12 @@ public static class MiraApiPatches
             __result = true;
             return false;
         }
+        // Vanilla roles we switched off on purpose (see DisabledContent).
+        if (DisabledContent.IsVanillaRoleDisabled(role.Role))
+        {
+            __result = true;
+            return false;
+        }
         if (MiscUtils.CurrentGamemode() is TouGamemode.HideAndSeek && (role.Role is not RoleTypes.Engineer and not RoleTypes.Impostor))
         {
             __result = true;
@@ -71,6 +77,12 @@ public static class MiraApiPatches
     public static void CanSpawnOnCurrentModePostfix(RoleBehaviour role, ref bool __result)
     {
         if (__result && role != null && TouRoleManagerPatches.VanillaExclusions.Contains((ushort)role.Role))
+        {
+            __result = false;
+        }
+
+        // Roles we switched off on purpose (see DisabledContent).
+        if (__result && DisabledContent.IsRoleDisabled(role))
         {
             __result = false;
         }

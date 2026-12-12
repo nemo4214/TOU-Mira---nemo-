@@ -17,6 +17,11 @@ public sealed class PlumberBlockButton : TownOfUsVentRoleButton<PlumberRole>, IL
     public override LoadableAsset<Sprite> Sprite => LegacyAssets.IsLegacy ? LegacyCrewAssets.BlockSprite : TouCrewAssets.BlockSprite;
     public int ExtraUses { get; set; }
 
+    public override bool CanUse()
+    {
+        return base.CanUse() && PlumberFlushButton.SharedRoundGate.IsOpen((int)OptionGroupSingleton<PlumberOptions>.Instance.RoundsBetweenUses);
+    }
+
     public override bool IsTargetValid(Vent? target)
     {
         return base.IsTargetValid(target) && !Role.FutureBlocks.Contains(target!.Id);
@@ -36,6 +41,7 @@ public sealed class PlumberBlockButton : TownOfUsVentRoleButton<PlumberRole>, IL
         notif1.AdjustNotification();
 
         PlumberRole.RpcPlumberBlockVent(PlayerControl.LocalPlayer, Target.Id);
+        PlumberFlushButton.SharedRoundGate.MarkUsed();
 
         var flush = CustomButtonSingleton<PlumberFlushButton>.Instance;
 
