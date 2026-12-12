@@ -1,0 +1,123 @@
+name: nemo installer
+
+# Builds the mod, adds BepInEx and the other files it needs, and packs everything
+# into one nemo-Setup.exe. Start it from the Actions tab with "Run workflow".
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: "Among Us version: x86 (Steam, Epic, Itch) or x64"
+        type: choice
+        default: x86
+        options:
+          - x86
+          - x64
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build the mod
+        run: dotnet build TownOfUs-Mira.sln -c Release
+
+      - name: Collect the files for the installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $arch = '${{ inputs.arch || 'x86' }}'
+          $build = '735'
+          $payload = 'installer\payload'
+
+          Remove-Item $payload -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force $payload | Out-Null
+
+          # 1) BepInEx, the loader that runs the mod
+          $base = 'https://builds.bepinex.dev'
+          $pattern = 'href="([^"]*BepInEx-Unity\.IL2CPP-win-' + $arch + '-[^"]*\.zip)"'
+          $found = $null
+          foreach ($page in @("$base/projects/bepinex_be/$build", "$base/projects/bepinex_be")) {
+            try { $html = (Invoke-WebRequest -Uri $page -UseBasicParsing).Content } catch { continue }
+            foreach ($m in [regex]::Matches($html, $pattern)) {
+              $href = [System.Net.WebUtility]::HtmlDecode($m.Groups[1].Value)
+              $url = [uri]::new([uri]$page, $href).AbsoluteUri
+              if ($url -match "be\.$build") { $found = $url; break }
+            }
+            if ($found) { break }
+          }
+          if (-not $found) { throw "Could not find BepInEx be.$build ($arch) on builds.bepinex.dev" }
+          Write-Host "BepInEx: $found"
+          Invoke-WebRequest -Uri $found -OutFile bepinex.zip
+          Expand-Archive -Path bepinex.zip -DestinationPath $payload -Force
+
+          # 2) The mod and the plugins it depends on
+          $plugins = Join-Path $payload 'BepInEx\plugins'
+          New-Item -ItemType Directory -Force $plugins | Out-Null
+          $nuget = Join-Path $env:USERPROFILE '.nuget\packages'
+
+          function Find-Dll($name, $roots) {
+            foreach ($root in $roots) {
+              if (-not (Test-Path $root)) { continue }
+              $f = Get-ChildItem -Path $root -Recurse -Filter $name -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -notmatch '\\obj\\' } |
+                Sort-Object LastWriteTime -Descending | Select-Object -First 1
+              if ($f) { return $f }
+            }
+            return $null
+          }
+
+          $items = @(
+            @{ Name = 'TownOfUsMira.dll';   Roots = @('TownOfUs\bin\Release');   Required = $true },
+            @{ Name = 'MiraAPI.dll';        Roots = @('GitSubmodules', 'TownOfUs\bin'); Required = $true },
+            @{ Name = 'Reactor.dll';        Roots = @("$nuget\reactor");          Required = $true },
+            @{ Name = 'CorsacCosmetics.dll'; Roots = @("$nuget\corsaccosmetics"); Required = $true },
+            @{ Name = 'AchievementsAPI.dll'; Roots = @('GitSubmodules', 'TownOfUs\bin'); Required = $false }
+          )
+          foreach ($i in $items) {
+            $f = Find-Dll $i.Name $i.Roots
+            if ($f) {
+              Copy-Item $f.FullName $plugins -Force
+              Write-Host "added $($i.Name) from $($f.FullName)"
+            } elseif ($i.Required) {
+              throw "Missing required file $($i.Name)"
+            } else {
+              Write-Warning "Optional file $($i.Name) was not found"
+            }
+          }
+
+          # 3) The mod's BepInEx settings
+          Copy-Item 'BepInExPackData\config'   (Join-Path $payload 'BepInEx\config')   -Recurse -Force
+          Copy-Item 'BepInExPackData\patchers' (Join-Path $payload 'BepInEx\patchers') -Recurse -Force
+
+          Get-ChildItem $payload -Recurse -File | Select-Object -ExpandProperty FullName | Select-Object -First 60
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build nemo-Setup.exe
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\Setup.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nemo-Setup
+          path: installer/Output/nemo-Setup.exe
+
+      - name: Publish a release with the installer
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nemo-${{ github.run_number }}
+          name: nemo installer ${{ github.run_number }}
+          files: installer/Output/nemo-Setup.exe
